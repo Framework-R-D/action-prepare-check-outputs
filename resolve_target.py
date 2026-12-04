@@ -92,6 +92,8 @@ def relative_path(value: str, workspace: str) -> str:
     """Validate a relative path and every existing ancestor's containment."""
     if (
         not value
+        or value != value.strip()
+        or "\ufeff" in value
         or Path(value).is_absolute()
         or re.search(r"[\x00-\x1f\x7f\\]", value)
         or any(part in {"", ".", ".."} for part in value.split("/"))
