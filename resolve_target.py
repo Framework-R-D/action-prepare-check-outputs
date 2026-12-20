@@ -130,7 +130,10 @@ def resolve_target(
         issue = payload["issue"]
         if not isinstance(issue.get("pull_request"), Mapping):
             raise ValueError("Comment is not on a PR")
-        if inputs.get("INPUT_REPO") and repository != inputs.get("GET_PR_REPO"):
+        if (
+            inputs.get("INPUT_REPO")
+            and repository.casefold() != inputs.get("GET_PR_REPO", "").casefold()
+        ):
             raise ValueError("PR repository override mismatch")
         if ref and ref != inputs.get("GET_PR_REF"):
             raise ValueError("PR ref override mismatch")
@@ -168,7 +171,7 @@ def resolve_target(
         if lookup(repository, ref) != sha:
             raise ValueError("Explicit snapshot does not match target ref")
     if not sha:
-        if repository != original_repo:
+        if repository.casefold() != original_repo.casefold():
             raise ValueError("Cross-repository targets require an explicit source SHA")
         sha = lookup(repository, ref)
     validate_sha(sha)

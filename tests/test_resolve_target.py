@@ -83,6 +83,23 @@ class ResolveTargetTests(unittest.TestCase):
         )
         self.lookup.assert_not_called()
 
+    def test_repository_identity_is_case_insensitive_without_rewriting_output(self) -> None:
+        """Accept case-only aliases while retaining supplied or canonical spelling."""
+        outputs = resolve_target(
+            self.inputs | {"INPUT_REPO": "eXample/TARGET"}, self.payload, self.lookup
+        )
+        self.assertEqual(outputs["repo"], "eXample/TARGET")
+        self.lookup.assert_called_once_with("eXample/TARGET", SHA)
+
+        inputs = self.inputs | {
+            "GITHUB_EVENT_NAME": "issue_comment",
+            "INPUT_SHA": SHA,
+            "INPUT_REPO": "fORK/TARGET",
+        }
+        outputs = resolve_target(inputs, self.payload, self.lookup)
+        self.assertEqual(outputs["repo"], "Fork/target")
+        self.lookup.assert_called_once_with("eXample/TARGET", SHA)
+
     def test_invalid_overrides_are_rejected(self) -> None:
         """Reject injection, invalid SHAs, traversal, and overlapping directories."""
         for overrides in [
